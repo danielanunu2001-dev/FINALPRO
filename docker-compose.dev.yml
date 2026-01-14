@@ -1,0 +1,137 @@
+version: '3.8'
+
+services:
+  # Application VoyageConnect (mode développement)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: voyageconnect-app-dev
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "5005:5005"  # Debug port
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-dev:5432/voyageconnect_dev
+      - SPRING_DATASOURCE_USERNAME=voyageconnect
+      - SPRING_DATASOURCE_PASSWORD=dev123
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_SECURITY_CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8080
+      - JAVA_OPTS=-Xmx256m -Xms128m -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    depends_on:
+      postgres-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+    networks:
+      - voyageconnect-dev-network
+    volumes:
+      - ./src:/app/src
+      - ./target:/app/target
+      - app-dev-logs:/app/logs
+    command: ["sh", "-c", "java $JAVA_OPTS -jar target/*.jar"]
+
+  # PostgreSQL pour le développement
+  postgres-dev:
+    image: postgres:15-alpine
+    container_name: voyageconnect-postgres-dev
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=voyageconnect_dev
+      - POSTGRES_USER=voyageconnect
+      - POSTGRES_PASSWORD=dev123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+      - ./init-dev.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - voyageconnect-dev-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voyageconnect -d voyageconnect_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Redis pour le développement
+  redis-dev:
+    image: redis:7-alpine
+    container_name: voyageconnect-redis-dev
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-dev-data:/data
+    networks:
+      - voyageconnect-dev-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+  # MailHog pour tester les emails en développement
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: voyageconnect-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - voyageconnect-dev-network
+
+  # pgAdmin pour gérer PostgreSQL
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: voyageconnect-pgadmin
+    restart: unless-stopped
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@voyageconnect.dev
+      - PGADMIN_DEFAULT_PASSWORD=admin123
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      - postgres-dev
+    networks:
+      - voyageconnect-dev-network
+
+  # Redis Commander pour gérer Redis
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: voyageconnect-redis-commander
+    restart: unless-stopped
+    environment:
+      - REDIS_HOSTS=local:redis-dev:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis-dev
+    networks:
+      - voyageconnect-dev-network
+
+# Volumes nommés pour le développement
+volumes:
+  postgres-dev-data:
+    driver: local
+  redis-dev-data:
+    driver: local
+  app-dev-logs:
+    driver: local
+  pgadmin-data:
+    driver: local
+
+# Réseau pour le développement
+networks:
+  voyageconnect-dev-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16

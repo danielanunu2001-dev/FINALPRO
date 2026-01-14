@@ -1,0 +1,35 @@
+# Dockerfile pour le développement
+FROM maven:3.9.4-openjdk-21-slim
+
+# Installer les outils de développement
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+# Créer un utilisateur non-root
+RUN groupadd -r voyageconnect && useradd -r -g voyageconnect voyageconnect
+
+# Définir le répertoire de travail
+WORKDIR /app
+
+# Copier les fichiers de configuration Maven
+COPY pom.xml .
+COPY src ./src
+
+# Télécharger les dépendances Maven
+RUN mvn dependency:resolve -B
+
+# Changer vers l'utilisateur non-root
+USER voyageconnect
+
+# Exposer les ports
+EXPOSE 8080 5005
+
+# Variables d'environnement pour le développement
+ENV JAVA_OPTS="-Xmx256m -Xms128m -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+ENV SPRING_PROFILES_ACTIVE=dev
+
+# Commande par défaut (sera surchargée dans docker-compose)
+CMD ["mvn", "spring-boot:run"]

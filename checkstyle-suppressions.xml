@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+    <!-- Suppressions for generated code -->
+    <suppress checks=".*" files=".*[\\/]target[\\/].*"/>
+    <suppress checks=".*" files=".*[\\/]generated[\\/].*"/>
+    
+    <!-- Suppressions for test files -->
+    <suppress checks="MagicNumber" files=".*[\\/]test[\\/].*"/>
+    <suppress checks="JavadocMethod" files=".*[\\/]test[\\/].*"/>
+    <suppress checks="JavadocType" files=".*[\\/]test[\\/].*"/>
+    <suppress checks="JavadocVariable" files=".*[\\/]test[\\/].*"/>
+    <suppress checks="VisibilityModifier" files=".*[\\/]test[\\/].*"/>
+    <suppress checks="DesignForExtension" files=".*[\\/]test[\\/].*"/>
+    
+    <!-- Suppressions for configuration files -->
+    <suppress checks=".*" files=".*\.properties"/>
+    <suppress checks=".*" files=".*\.xml"/>
+    <suppress checks=".*" files=".*\.yml"/>
+    <suppress checks=".*" files=".*\.yaml"/>
+    
+    <!-- Suppressions for specific patterns -->
+    <suppress checks="MagicNumber" files=".*Application\.java"/>
+    <suppress checks="MagicNumber" files=".*Config\.java"/>
+    <suppress checks="MagicNumber" files=".*Test\.java"/>
+    
+    <!-- Suppressions for Spring Boot specific patterns -->
+    <suppress checks="RegexpSinglelineJava" files=".*Test\.java"/>
+    <suppress checks="RegexpSinglelineJava" files=".*Config\.java"/>
+    
+    <!-- Suppressions for DTOs -->
+    <suppress checks="JavadocMethod" files=".*Dto\.java"/>
+    <suppress checks="JavadocVariable" files=".*Dto\.java"/>
+    <suppress checks="DesignForExtension" files=".*Dto\.java"/>
+    
+    <!-- Suppressions for Entities -->
+    <suppress checks="JavadocVariable" files=".*Entity\.java"/>
+    <suppress checks="MagicNumber" files=".*Entity\.java"/>
+    
+    <!-- Suppressions for Controllers -->
+    <suppress checks="DesignForExtension" files=".*Controller\.java"/>
+    <suppress checks="MagicNumber" files=".*Controller\.java"/>
+    
+    <!-- Suppressions for Repositories -->
+    <suppress checks="JavadocMethod" files=".*Repository\.java"/>
+    <suppress checks="DesignForExtension" files=".*Repository\.java"/>
+    
+    <!-- Suppressions for specific files -->
+    <suppress checks=".*" files=".*VoyageConnectApplication\.java"/>
+    <suppress checks=".*" files=".*package-info\.java"/>
+</suppressions>
